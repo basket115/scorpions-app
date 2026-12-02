@@ -18,6 +18,8 @@ export type TranslationRow = { de: string; hu: string; en: string };
 export const translations: Record<string, TranslationRow> = {
   // SQL 057: Zeile "🏀 Spiel: …" an Beitraegen mit Spieltag
   spiel_am: { de: 'Spiel', hu: 'Mérkőzés', en: 'Game' },
+  // SQL 064: Stecknadel am oben angehefteten Beitrag
+  beitrag_angeheftet: { de: 'Oben angeheftet', hu: 'Felülre kitűzve', en: 'Pinned' },
   // Live-Knopf im Fußbereich (nur Vereine mit Live-Zugang)
   btn_spiel_uebertragen: { de: 'Spiel übertragen', hu: 'Mérkőzés közvetítése', en: 'Stream a game' },
   // Live-Zeichen oben rechts (18.11.2026) + Fenster Zuschauen / Kamera starten

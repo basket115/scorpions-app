@@ -12,6 +12,8 @@ const FIELD_MAP: Record<string, string> = {
   // SQL 057: Spieltag und Spielbeginn (freiwillig, zusaetzlich zum Datum)
   spiel_datum: "Spiel_Datum",
   spiel_uhrzeit: "Spiel_Uhrzeit",
+  // SQL 064: oben angeheftet (leer = nein)
+  angeheftet_am: "Angeheftet_Am",
 };
 
 type SupabaseBeitragRow = Record<string, unknown>;
@@ -128,10 +130,12 @@ export async function fetchSupabaseBeitraege(
         }
         return {
           beitrag,
+          angeheftet: Boolean(row.angeheftet_am),
           sortKey: parseSortKey(row.datum) || parseSortKey(row.erstellt_am),
         };
       })
-      .sort((a, b) => b.sortKey - a.sortKey)
+      // SQL 064: der angeheftete Beitrag immer ganz oben, darunter nach Datum
+      .sort((a, b) => Number(b.angeheftet) - Number(a.angeheftet) || b.sortKey - a.sortKey)
       .map((entry) => entry.beitrag);
 
     return beitraege;

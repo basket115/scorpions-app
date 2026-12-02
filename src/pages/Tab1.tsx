@@ -861,7 +861,16 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
   />
 </div>
 )}
-                <div style={{ fontSize: 12, color: '#999', marginBottom: 6 }}>{translateKategorie(beitrag.Kategorie, t)} • {formatBeitragDatum(beitrag.Datum, lang)}</div>
+                <div style={{ fontSize: 12, color: '#999', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  {beitrag.Angeheftet_Am && (
+                    // SQL 064: Stecknadel (Material-Symbol „push_pin“, Apache-2.0) statt Emoji
+                    <span role="img" aria-label={t('beitrag_angeheftet')} title={t('beitrag_angeheftet')}
+                      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, borderRadius: '50%', background: akzent.flaeche, color: akzent.schrift, flex: 'none' }}>
+                      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z" /></svg>
+                    </span>
+                  )}
+                  <span>{translateKategorie(beitrag.Kategorie, t)} • {formatBeitragDatum(beitrag.Datum, lang)}</span>
+                </div>
                 {/^\d{4}-\d{2}-\d{2}/.test(String(beitrag.Spiel_Datum || '')) && (
                   <div style={{ fontSize: 13, color: '#666', fontWeight: 600, marginTop: -2, marginBottom: 8 }}>
                     {b?.Sportart === 'fussball' ? '⚽' : b?.Sportart === 'neutral' ? '📅' : '🏀'} {t('spiel_am')}: {formatBeitragDatum(String(beitrag.Spiel_Datum).slice(0, 10), lang)}
