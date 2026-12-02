@@ -24,7 +24,7 @@ export const translations: Record<string, TranslationRow> = {
   live_titel: { de: 'Live', hu: 'Élő', en: 'Live' },
   live_jetzt: { de: 'Jetzt live', hu: 'Most élőben', en: 'Live now' },
   live_kein_spiel: { de: 'Gerade läuft kein Spiel. Sie können die Seite trotzdem öffnen – das Bild erscheint, sobald die Übertragung beginnt.', hu: 'Jelenleg nincs élő mérkőzés. Az oldalt így is megnyithatja – a kép megjelenik, amint a közvetítés elindul.', en: 'No game is live right now. You can still open the page – the picture appears as soon as the stream starts.' },
-  btn_live_zuschauen: { de: 'Zuschauen', hu: 'Nézem', en: 'Watch' },
+  btn_live_zuschauen: { de: 'Zuschauen', hu: 'Megnézem', en: 'Watch' },
   live_zuschauen_hinweis: { de: 'Ohne Anmeldung, für alle.', hu: 'Bejelentkezés nélkül, mindenkinek.', en: 'No sign-in, open to everyone.' },
   btn_live_kamera: { de: 'Kamera starten', hu: 'Kamera indítása', en: 'Start camera' },
   live_kamera_hinweis: { de: 'Nur für den Verein: Anmeldung mit dem Live-Zugang.', hu: 'Csak az egyesületnek: bejelentkezés az élő hozzáféréssel.', en: 'Club only: sign in with the live access.' },
