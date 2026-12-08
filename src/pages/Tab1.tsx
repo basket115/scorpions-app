@@ -15,6 +15,7 @@ import LazyBild from '../components/LazyBild';
 import { youtubeId } from '../utils/textformat';
 import { loginKopf } from '../utils/vereinsLogin';
 import { akzentFarben, AkzentFarben } from '../utils/akzentfarbe';
+import { anzahlText, monatsZeilen } from '../utils/archivMonat';
 
 const API_EXEC_URL =
   '/api/proxy'
@@ -372,10 +373,13 @@ const KategorienDropdown: React.FC<{
   onSelect: (k: string) => void;
   themaFarbe: string;
   akzent: AkzentFarben;
-}> = ({ kategorien, selected, onSelect, themaFarbe, akzent }) => {
+  anzahl?: number;
+}> = ({ kategorien, selected, onSelect, themaFarbe, akzent, anzahl }) => {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const label = selected ? translateKategorie(selected, t) : t('lbl_alle_abteilungen', 'Alle Abteilungen');
+  // Mannschafts-Archiv: bei gewählter Mannschaft die Anzahl ihrer Beiträge.
+  const anzahlZeile = selected && typeof anzahl === 'number' ? ' · ' + anzahlText(anzahl, t) : '';
   // Mit Akzentfarbe: Fläche in Akzentfarbe (wie Website-Knöpfe), sonst wie bisher weiß mit Rand.
   const knopfFlaeche = akzent.aktiv ? akzent.flaeche : 'white';
   const knopfSchrift = akzent.aktiv ? akzent.schrift : themaFarbe;
@@ -384,7 +388,7 @@ const KategorienDropdown: React.FC<{
     <div style={{ position: 'relative', marginBottom: 12 }}>
       <button onClick={() => setOpen(o => !o)}
         style={{ width: "100%", padding: "14px 18px", borderRadius: 10, border: `2px solid ${knopfRand}`, background: knopfFlaeche, color: knopfSchrift, fontWeight: 700, fontSize: 16, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'inherit' }}>
-        <span>{label}</span>
+        <span>{label}{anzahlZeile && <span style={{ fontWeight: 400, opacity: 0.85 }}>{anzahlZeile}</span>}</span>
         <span style={{ color: knopfSchrift, fontSize: 18 }}>{open ? '▲' : '▼'}</span>
       </button>
       {open && (
@@ -646,6 +650,10 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
     if (!activeKategorie) return beitraege;
     return beitraege.filter(b => String(b.Kategorie || '').trim() === activeKategorie);
   }, [beitraege, activeKategorie]);
+  // Mannschafts-Archiv: Monats-Zwischenzeilen nur bei gewählter Mannschaft.
+  const monatsZeile = useMemo(
+    () => (activeKategorie ? monatsZeilen(gefilterteBeitraege, lang) : []),
+    [gefilterteBeitraege, activeKategorie, lang]);
 
   const handleSubmit = async () => {
   if (!titel || !text) return;
@@ -789,6 +797,7 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
             onSelect={setActiveKategorie}
             themaFarbe={themaFarbe}
             akzent={akzent}
+            anzahl={activeKategorie ? gefilterteBeitraege.length : undefined}
           />
         )}
 
@@ -841,7 +850,11 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
             const isDeleting = deletingId === bId;
             const darfLoeschen = canDelete(beitrag);
             return (
-              <div key={bId || i} style={{ background: 'white', borderRadius: 12, padding: 16, marginBottom: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.1)', position: 'relative' }}>
+              <React.Fragment key={bId || i}>
+              {monatsZeile[i] && (
+                <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#777', margin: i === 0 ? '4px 2px 8px' : '18px 2px 8px', paddingBottom: 6, borderBottom: '1px solid #ddd' }}>{monatsZeile[i]}</div>
+              )}
+              <div style={{ background: 'white', borderRadius: 12, padding: 16, marginBottom: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.1)', position: 'relative' }}>
                 {darfLoeschen && (
                   <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 6, zIndex: 1 }}>
                     <button onClick={() => setEditBeitrag(beitrag)} style={{ background: akzent.flaeche, color: akzent.schrift, border: 'none', borderRadius: 8, padding: '4px 10px', fontSize: 13, cursor: 'pointer', fontWeight: 'bold' }}>✏️</button>
@@ -895,6 +908,7 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
                 <SocialBar b={b} />
                 {kundenId && <SponsorBanner kundenId={kundenId} initialSponsoren={bootstrapSponsoren} startIndex={i} />}
               </div>
+              </React.Fragment>
             );
           })
         )}
