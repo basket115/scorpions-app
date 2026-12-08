@@ -16,6 +16,12 @@ export type Lang = 'de' | 'hu' | 'en';
 export type TranslationRow = { de: string; hu: string; en: string };
 
 export const translations: Record<string, TranslationRow> = {
+  // Teilen-Knopf am Beitrag (08.12.2026), gleiche Texte wie die Website
+  teilen: { de: 'Teilen', hu: 'Megosztás', en: 'Share' },
+  teilen_whatsapp: { de: 'WhatsApp', hu: 'WhatsApp', en: 'WhatsApp' },
+  teilen_facebook: { de: 'Facebook', hu: 'Facebook', en: 'Facebook' },
+  teilen_kopieren: { de: 'Link kopieren', hu: 'Link másolása', en: 'Copy link' },
+  teilen_kopiert: { de: 'Link kopiert', hu: 'Link kimásolva', en: 'Link copied' },
   // SQL 057: Zeile "🏀 Spiel: …" an Beitraegen mit Spieltag
   spiel_am: { de: 'Spiel', hu: 'Mérkőzés', en: 'Game' },
   // SQL 064: Stecknadel am oben angehefteten Beitrag

@@ -4,6 +4,8 @@ import AppHeader from '../components/AppHeader';
 import { useZiehenZumLaden, ZiehenAnzeige } from '../components/ZiehenZumLaden';
 import { BrandingContext, fixGoogleDriveUrl } from '../App';
 import { useLanguage } from '../i18n/LanguageContext';
+import TeilenKnopf from '../components/TeilenKnopf';
+import { beitragsLink, istTeilbar } from '../utils/teilen';
 import { translateKategorie } from '../i18n/translations';
 import { apiGet } from '../utils/api';
 import { resolveCustomerId } from '../utils/customer';
@@ -870,6 +872,11 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
                     </span>
                   )}
                   <span>{translateKategorie(beitrag.Kategorie, t)} • {formatBeitragDatum(beitrag.Datum, lang)}</span>
+                  {istTeilbar(beitrag) && (
+                    <TeilenKnopf
+                      link={beitragsLink(b?.Parent_ID ? '' : b?.Website_Adresse, ladeId, bId)}
+                      titel={String(beitrag.Titel || '')} />
+                  )}
                 </div>
                 {/^\d{4}-\d{2}-\d{2}/.test(String(beitrag.Spiel_Datum || '')) && (
                   <div style={{ fontSize: 13, color: '#666', fontWeight: 600, marginTop: -2, marginBottom: 8 }}>

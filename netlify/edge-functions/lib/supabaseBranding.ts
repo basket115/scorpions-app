@@ -31,6 +31,8 @@ const FIELD_MAP: Record<string, string> = {
   short_name: "Short_Name",
   app_icon_192: "App_Icon_192",
   app_icon_512: "App_Icon_512",
+  // Hauptadresse der Vereins-Website (08.12.2026): Teilen-Knopf am Beitrag.
+  website_adresse: "Website_Adresse",
 };
 
 type SupabaseKundenRow = Record<string, unknown>;
