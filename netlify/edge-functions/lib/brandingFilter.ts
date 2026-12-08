@@ -22,6 +22,8 @@ const ERLAUBTE_FELDER: readonly string[] = [
   "Kategorien",
   // fussball | basketball | neutral (lib/sportart.ts), nur fuer das Symbol.
   "Sportart",
+  // Teilen-Knopf: Hauptadresse der Vereins-Website (kunden.website_adresse)
+  "Website_Adresse",
   "WEB_URL",
   "Facebook_URL",
   "Instagram_URL",

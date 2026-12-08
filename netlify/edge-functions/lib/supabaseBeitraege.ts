@@ -128,6 +128,9 @@ export async function fetchSupabaseBeitraege(
             beitrag[appField] = value;
           }
         }
+        // Teilen-Knopf nur, wenn der Beitrag auch auf der Website steht
+        // (Kanal 'website'). Nur-App-Beitraege bleiben ohne Knopf (Weg A, 08.12.2026).
+        beitrag.Auf_Website = Array.isArray(row.kanaele) && row.kanaele.includes("website");
         return {
           beitrag,
           angeheftet: Boolean(row.angeheftet_am),

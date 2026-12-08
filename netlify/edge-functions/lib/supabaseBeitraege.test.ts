@@ -26,3 +26,20 @@ Deno.test("Beitraege: angehefteter Beitrag ganz oben, Rest nach Datum, Feld Ange
     globalThis.fetch = echt;
   }
 });
+
+Deno.test("Beitraege: Auf_Website nur mit Kanal website (Teilen-Knopf, Weg A)", async () => {
+  Deno.env.set("SUPABASE_URL", "https://beispiel.supabase.co");
+  Deno.env.set("SUPABASE_ANON_KEY", "a".repeat(40));
+  const echt = globalThis.fetch;
+  globalThis.fetch = (() => Promise.resolve(new Response(JSON.stringify([
+    { id: "beide", titel: "A", datum: "2026-12-03T10:00:00Z", kanaele: ["website", "app"] },
+    { id: "nurapp", titel: "B", datum: "2026-12-02T10:00:00Z", kanaele: ["app", "facebook"] },
+    { id: "ohne", titel: "C", datum: "2026-12-01T10:00:00Z" },
+  ]), { status: 200 }))) as typeof fetch;
+  try {
+    const r = await fetchSupabaseBeitraege("V002");
+    gleich(r?.map((b) => [b.id, b.Auf_Website]), [["beide", true], ["nurapp", false], ["ohne", false]], "Auf_Website");
+  } finally {
+    globalThis.fetch = echt;
+  }
+});
