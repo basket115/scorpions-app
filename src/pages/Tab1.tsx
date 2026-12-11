@@ -522,6 +522,10 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
 
   // Admin nur noch über den Team-Login (team_zugaenge, rolle='admin').
   const isAdmin = teamRolle === 'admin';
+  // Menüpunkt „Newsletter“: aktuelle Ausgabe auf app.onlang.de (Newsletter_Aktiv aus get_bootstrap).
+  const newsletterKunde = String(branding?.Kunden_ID || resolveCustomerId() || '');
+  const newsletterLink = (branding as any)?.Newsletter_Aktiv === true && /^[A-Z0-9]{2,12}$/.test(newsletterKunde)
+    ? 'https://app.onlang.de/newsletter.html?kunde=' + encodeURIComponent(newsletterKunde) : '';
   const isTeam = teamRolle === 'team';
   const canPost = isAdmin || isTeam;
 
@@ -800,6 +804,13 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
             anzahl={activeKategorie ? gefilterteBeitraege.length : undefined}
           />
         )}
+        {/* Menüpunkt „Newsletter“ (11.12.2026): nur für Vereine im Newsletter-Lauf */}
+        {newsletterLink && !isTeam && (
+          <a href={newsletterLink} target="_blank" rel="noopener noreferrer"
+            style={{ display: 'block', marginBottom: 12, padding: '10px 16px', borderRadius: 10, border: `2px solid ${themaFarbe}`, background: 'white', color: themaFarbe, fontWeight: 700, fontSize: 15, textAlign: 'center' as const, textDecoration: 'none' }}>
+            {t('lbl_newsletter_lesen', '📰 Newsletter – aktuelle Ausgabe lesen')}
+          </a>
+        )}
 
         {canPost && !showForm && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
@@ -917,6 +928,7 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
       <div style={{ background: themaFarbe, padding: '16px 16px', margin: '24px -16px -16px', display: 'flex', justifyContent: 'center', gap: 20, flexWrap: 'wrap' as const }}>
         {branding?.Impressum_Link && <a href={branding.Impressum_Link} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, textDecoration: 'none', fontWeight: 700 }}>{t('lbl_impressum')}</a>}
         {branding?.Datenschutz_Link && <a href={branding.Datenschutz_Link} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, textDecoration: 'none', fontWeight: 700 }}>{t('lbl_datenschutz')}</a>}
+        {newsletterLink && <a href={newsletterLink} target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, textDecoration: 'none', fontWeight: 700 }}>{t('lbl_newsletter', '📰 Newsletter')}</a>}
         <a href="https://app.onlang.de/nutzungsbedingungen" target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, textDecoration: 'none', fontWeight: 700 }}>{t('lbl_nutzungsbedingungen', '📋 Nutzungsbedingungen')}</a>
         <a href="https://app.onlang.de/bildverwaltung" target="_blank" rel="noopener noreferrer" style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, textDecoration: 'none', fontWeight: 700 }}>{t('lbl_bildverwaltung', '📸 Bildverwaltung')}</a>
         <a href="mailto:info@onlang.de" style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, textDecoration: 'none', fontWeight: 700 }}>✉️ info@onlang.de</a>

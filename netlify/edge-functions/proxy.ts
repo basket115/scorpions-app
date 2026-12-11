@@ -15,6 +15,7 @@ import type { Zugang } from "./lib/supabaseBeitraegeSchreiben.ts";
 import { bearerToken, pruefeEmailZugang } from "./lib/emailZugang.ts";
 import { filterBranding } from "./lib/brandingFilter.ts";
 import { fetchLiveAktiv } from "./lib/liveAktiv.ts";
+import { fetchNewsletterAktiv } from "./lib/newsletterAktiv.ts";
 import { fetchLiveStatus } from "./lib/liveStatus.ts";
 import {
   brandingVollstaendig,
@@ -379,7 +380,7 @@ export default async (request: Request, context: Context) => {
       const kundenId = url.searchParams.get("kundenId") || "";
       // Das Beitragsfenster /embed fragt mit kanal=website, die App ohne (= app).
       const kanal = beitragsKanal(url.searchParams.get("kanal"));
-      const [imSupabase, supabaseBranding, supabaseBeitraege, supabaseSponsoren, rechtLinks, liveAktiv] = await Promise.all([
+      const [imSupabase, supabaseBranding, supabaseBeitraege, supabaseSponsoren, rechtLinks, liveAktiv, newsletterAktiv] = await Promise.all([
         istSupabaseKunde(kundenId),
         fetchSupabaseBranding(kundenId),
         fetchSupabaseBeitraege(kundenId, kanal),
@@ -387,6 +388,8 @@ export default async (request: Request, context: Context) => {
         fetchRechtLinks(kundenId),
         // Live-Knopf (14.11.2026): nur true/false, wirft nie.
         fetchLiveAktiv(kundenId),
+        // Menüpunkt „Newsletter“ (11.12.2026): nur true/false, wirft nie.
+        fetchNewsletterAktiv(kundenId),
       ]);
 
       const fehler = leseFehler(imSupabase, [supabaseBranding, supabaseBeitraege, supabaseSponsoren]);
@@ -404,7 +407,7 @@ export default async (request: Request, context: Context) => {
       return jsonAntwort({
         success: true,
         kundenId,
-        branding: { ...branding, ...rechtLinks, Live_Aktiv: liveAktiv },
+        branding: { ...branding, ...rechtLinks, Live_Aktiv: liveAktiv, Newsletter_Aktiv: newsletterAktiv },
         beitraege: supabaseBeitraege,
         sponsors: supabaseSponsoren,
       });

@@ -136,6 +136,8 @@ export const translations: Record<string, TranslationRow> = {
   lbl_impressum: { de: '⚖️ Impressum', hu: '⚖️ Impresszum', en: '⚖️ Legal notice' },
   lbl_datenschutz: { de: '🔒 Datenschutz', hu: '🔒 Adatvédelem', en: '🔒 Privacy' },
   lbl_bildverwaltung: { de: '📸 Bildverwaltung', hu: '📸 Képkezelés', en: '📸 Image management' },
+  lbl_newsletter: { de: '📰 Newsletter', hu: '📰 Hírlevél', en: '📰 Newsletter' },
+  lbl_newsletter_lesen: { de: '📰 Newsletter – aktuelle Ausgabe lesen', hu: '📰 Hírlevél – az aktuális szám', en: '📰 Newsletter – read the latest issue' },
 
   // ── Tab1.tsx: Kategorien (nur bekannte, im Kunden_Master gepflegte
   //    Bezeichnungen; siehe translateKategorie() unten) ───────────
