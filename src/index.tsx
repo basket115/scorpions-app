@@ -2,6 +2,9 @@ import React from "react";
 import ReactDOM from "react-dom";
 import App from "./App";
 import { LanguageProvider } from "./i18n/LanguageContext";
+import { starteFehlerMelder } from "./utils/fehler";
+
+if (process.env.NODE_ENV === "production") starteFehlerMelder();
 
 const root = document.getElementById("root");
 
