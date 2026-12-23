@@ -1,3 +1,4 @@
+import { sportAnzeige } from "./sportart.ts";
 import { abrufMitWiederholung } from "./supabaseAbruf.ts";
 
 // Uebersetzt die Supabase-"kunden"-Zeile (snake_case) in die Feldnamen,
@@ -30,6 +31,8 @@ const FIELD_MAP: Record<string, string> = {
   short_name: "Short_Name",
   app_icon_192: "App_Icon_192",
   app_icon_512: "App_Icon_512",
+  // Hauptadresse der Vereins-Website (08.12.2026): Teilen-Knopf am Beitrag.
+  website_adresse: "Website_Adresse",
 };
 
 type SupabaseKundenRow = Record<string, unknown>;
@@ -75,6 +78,8 @@ export async function fetchSupabaseBranding(
         branding[appField] = value;
       }
     }
+    // Sport-Symbol in der App (⚽ / 🏀 / 📅), siehe lib/sportart.ts.
+    if (Object.keys(branding).length) branding.Sportart = sportAnzeige(row.sportarten);
     return Object.keys(branding).length ? branding : null;
   } catch (error) {
     console.error("[Supabase Branding] Laden fehlgeschlagen", error);

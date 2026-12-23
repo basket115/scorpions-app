@@ -16,15 +16,23 @@ export type Lang = 'de' | 'hu' | 'en';
 export type TranslationRow = { de: string; hu: string; en: string };
 
 export const translations: Record<string, TranslationRow> = {
+  // Teilen-Knopf am Beitrag (08.12.2026), gleiche Texte wie die Website
+  teilen: { de: 'Teilen', hu: 'Megosztás', en: 'Share' },
+  teilen_whatsapp: { de: 'WhatsApp', hu: 'WhatsApp', en: 'WhatsApp' },
+  teilen_facebook: { de: 'Facebook', hu: 'Facebook', en: 'Facebook' },
+  teilen_kopieren: { de: 'Link kopieren', hu: 'Link másolása', en: 'Copy link' },
+  teilen_kopiert: { de: 'Link kopiert', hu: 'Link kimásolva', en: 'Link copied' },
   // SQL 057: Zeile "🏀 Spiel: …" an Beitraegen mit Spieltag
   spiel_am: { de: 'Spiel', hu: 'Mérkőzés', en: 'Game' },
+  // SQL 064: Stecknadel am oben angehefteten Beitrag
+  beitrag_angeheftet: { de: 'Oben angeheftet', hu: 'Felülre kitűzve', en: 'Pinned' },
   // Live-Knopf im Fußbereich (nur Vereine mit Live-Zugang)
   btn_spiel_uebertragen: { de: 'Spiel übertragen', hu: 'Mérkőzés közvetítése', en: 'Stream a game' },
   // Live-Zeichen oben rechts (18.11.2026) + Fenster Zuschauen / Kamera starten
   live_titel: { de: 'Live', hu: 'Élő', en: 'Live' },
   live_jetzt: { de: 'Jetzt live', hu: 'Most élőben', en: 'Live now' },
   live_kein_spiel: { de: 'Gerade läuft kein Spiel. Sie können die Seite trotzdem öffnen – das Bild erscheint, sobald die Übertragung beginnt.', hu: 'Jelenleg nincs élő mérkőzés. Az oldalt így is megnyithatja – a kép megjelenik, amint a közvetítés elindul.', en: 'No game is live right now. You can still open the page – the picture appears as soon as the stream starts.' },
-  btn_live_zuschauen: { de: 'Zuschauen', hu: 'Nézem', en: 'Watch' },
+  btn_live_zuschauen: { de: 'Zuschauen', hu: 'Megnézem', en: 'Watch' },
   live_zuschauen_hinweis: { de: 'Ohne Anmeldung, für alle.', hu: 'Bejelentkezés nélkül, mindenkinek.', en: 'No sign-in, open to everyone.' },
   btn_live_kamera: { de: 'Kamera starten', hu: 'Kamera indítása', en: 'Start camera' },
   live_kamera_hinweis: { de: 'Nur für den Verein: Anmeldung mit dem Live-Zugang.', hu: 'Csak az egyesületnek: bejelentkezés az élő hozzáféréssel.', en: 'Club only: sign in with the live access.' },
@@ -107,7 +115,10 @@ export const translations: Record<string, TranslationRow> = {
   hinweis_youtube_nicht_erkannt: { de: '⚠️ YouTube-Link nicht erkannt', hu: '⚠️ A YouTube-link nem ismerhető fel', en: '⚠️ YouTube link not recognized' },
   lbl_kategorie_auswahl: { de: 'Kategorie', hu: 'Kategória', en: 'Category' },
   btn_speichern: { de: '💾 Speichern', hu: '💾 Mentés', en: '💾 Save' },
-  lbl_alle_abteilungen: { de: 'Alle Abteilungen', hu: 'Csapataink', en: 'All departments' },
+  lbl_alle_abteilungen: { de: 'Alle Abteilungen', hu: 'Összes csapat', en: 'All departments' },
+  // Mannschafts-Archiv (08.12.2026): Anzahl bei gewählter Mannschaft
+  anzahl_beitraege: { de: '{n} Beiträge', hu: '{n} bejegyzés', en: '{n} posts' },
+  anzahl_beitrag_eins: { de: '1 Beitrag', hu: '1 bejegyzés', en: '1 post' },
   status_beitrag_gespeichert: { de: '✅ Beitrag gespeichert!', hu: '✅ Bejegyzés mentve!', en: '✅ Post saved!' },
   error_keine_id: { de: 'Keine ID.', hu: 'Nincs azonosító.', en: 'No ID.' },
   lbl_rolle_hauptadmin: { de: '👑 Hauptadmin', hu: '👑 Főadminisztrátor', en: '👑 Main admin' },

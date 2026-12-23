@@ -4,6 +4,8 @@ import AppHeader from '../components/AppHeader';
 import { useZiehenZumLaden, ZiehenAnzeige } from '../components/ZiehenZumLaden';
 import { BrandingContext, fixGoogleDriveUrl } from '../App';
 import { useLanguage } from '../i18n/LanguageContext';
+import TeilenKnopf from '../components/TeilenKnopf';
+import { beitragsLink, istTeilbar } from '../utils/teilen';
 import { translateKategorie } from '../i18n/translations';
 import { apiGet } from '../utils/api';
 import { resolveCustomerId } from '../utils/customer';
@@ -14,6 +16,7 @@ import { cloudKlein, aufOriginal } from '../utils/bild';
 import { youtubeId } from '../utils/textformat';
 import { loginKopf } from '../utils/vereinsLogin';
 import { akzentFarben, AkzentFarben } from '../utils/akzentfarbe';
+import { anzahlText, monatsZeilen } from '../utils/archivMonat';
 
 const API_EXEC_URL =
   '/api/proxy'
@@ -103,15 +106,23 @@ function isAktiv(val: any): boolean {
   return val === undefined || val === null || String(val).trim() === '' ? true : val === true || val === 'true' || String(val).toUpperCase() === 'TRUE';
 }
 
+// Nur http(s)-Adressen als Link (Website-Feld aus dem Admin).
+function sichererLink(wert: unknown): string {
+  const t = String(wert || '').trim();
+  return /^https?:\/\//i.test(t) ? t : '';
+}
+
 // Alle aktiven Sponsoren des Kunden, in der gelieferten Reihenfolge.
 function sponsorenFromRows(rows: any[], kundenId: string): SponsorData[] {
   return (rows || [])
     .filter((r: any) => String(r?.Kunden_ID || '').trim() === kundenId && isAktiv(r?.Aktiv))
     .map((r: any) => ({
       logoUrl: r.Logo_URL || undefined,
-      bannerText: r.Banner_Text || undefined,
+      // Wie der ONLANG-Ersatztext: Logo + Text + "Mehr erfahren →".
+      // Ohne Banner-Text/-Link gelten Beschreibung und Website aus dem Admin.
+      bannerText: String(r.Banner_Text || '').trim() || String(r.Beschreibung || '').trim() || undefined,
       bannerBildUrl: r.Banner_Bild_URL || undefined,
-      linkUrl: r.Banner_Link_URL || undefined,
+      linkUrl: r.Banner_Link_URL || sichererLink(r.Website) || undefined,
       gross: ['hervorgehoben', 'premium'].includes(String(r.Sponsor_Level || '').trim().toLowerCase())
     }));
 }
@@ -363,10 +374,13 @@ const KategorienDropdown: React.FC<{
   onSelect: (k: string) => void;
   themaFarbe: string;
   akzent: AkzentFarben;
-}> = ({ kategorien, selected, onSelect, themaFarbe, akzent }) => {
+  anzahl?: number;
+}> = ({ kategorien, selected, onSelect, themaFarbe, akzent, anzahl }) => {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const label = selected ? translateKategorie(selected, t) : t('lbl_alle_abteilungen', 'Alle Abteilungen');
+  // Mannschafts-Archiv: bei gewählter Mannschaft die Anzahl ihrer Beiträge.
+  const anzahlZeile = selected && typeof anzahl === 'number' ? ' · ' + anzahlText(anzahl, t) : '';
   // Mit Akzentfarbe: Fläche in Akzentfarbe (wie Website-Knöpfe), sonst wie bisher weiß mit Rand.
   const knopfFlaeche = akzent.aktiv ? akzent.flaeche : 'white';
   const knopfSchrift = akzent.aktiv ? akzent.schrift : themaFarbe;
@@ -375,7 +389,7 @@ const KategorienDropdown: React.FC<{
     <div style={{ position: 'relative', marginBottom: 12 }}>
       <button onClick={() => setOpen(o => !o)}
         style={{ width: "100%", padding: "14px 18px", borderRadius: 10, border: `2px solid ${knopfRand}`, background: knopfFlaeche, color: knopfSchrift, fontWeight: 700, fontSize: 16, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'inherit' }}>
-        <span>{label}</span>
+        <span>{label}{anzahlZeile && <span style={{ fontWeight: 400, opacity: 0.85 }}>{anzahlZeile}</span>}</span>
         <span style={{ color: knopfSchrift, fontSize: 18 }}>{open ? '▲' : '▼'}</span>
       </button>
       {open && (
@@ -637,6 +651,10 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
     if (!activeKategorie) return beitraege;
     return beitraege.filter(b => String(b.Kategorie || '').trim() === activeKategorie);
   }, [beitraege, activeKategorie]);
+  // Mannschafts-Archiv: Monats-Zwischenzeilen nur bei gewählter Mannschaft.
+  const monatsZeile = useMemo(
+    () => (activeKategorie ? monatsZeilen(gefilterteBeitraege, lang) : []),
+    [gefilterteBeitraege, activeKategorie, lang]);
 
   const handleSubmit = async () => {
   if (!titel || !text) return;
@@ -780,6 +798,7 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
             onSelect={setActiveKategorie}
             themaFarbe={themaFarbe}
             akzent={akzent}
+            anzahl={activeKategorie ? gefilterteBeitraege.length : undefined}
           />
         )}
 
@@ -832,7 +851,11 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
             const isDeleting = deletingId === bId;
             const darfLoeschen = canDelete(beitrag);
             return (
-              <div key={bId || i} style={{ background: 'white', borderRadius: 12, padding: 16, marginBottom: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.1)', position: 'relative' }}>
+              <React.Fragment key={bId || i}>
+              {monatsZeile[i] && (
+                <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#777', margin: i === 0 ? '4px 2px 8px' : '18px 2px 8px', paddingBottom: 6, borderBottom: '1px solid #ddd' }}>{monatsZeile[i]}</div>
+              )}
+              <div style={{ background: 'white', borderRadius: 12, padding: 16, marginBottom: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.1)', position: 'relative' }}>
                 {darfLoeschen && (
                   <div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 6, zIndex: 1 }}>
                     <button onClick={() => setEditBeitrag(beitrag)} style={{ background: akzent.flaeche, color: akzent.schrift, border: 'none', borderRadius: 8, padding: '4px 10px', fontSize: 13, cursor: 'pointer', fontWeight: 'bold' }}>✏️</button>
@@ -854,10 +877,24 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
   />
 </div>
 )}
-                <div style={{ fontSize: 12, color: '#999', marginBottom: 6 }}>{translateKategorie(beitrag.Kategorie, t)} • {formatBeitragDatum(beitrag.Datum, lang)}</div>
+                <div style={{ fontSize: 12, color: '#999', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  {beitrag.Angeheftet_Am && (
+                    // SQL 064: Stecknadel (Material-Symbol „push_pin“, Apache-2.0) statt Emoji
+                    <span role="img" aria-label={t('beitrag_angeheftet')} title={t('beitrag_angeheftet')}
+                      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, borderRadius: '50%', background: akzent.flaeche, color: akzent.schrift, flex: 'none' }}>
+                      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z" /></svg>
+                    </span>
+                  )}
+                  <span>{translateKategorie(beitrag.Kategorie, t)} • {formatBeitragDatum(beitrag.Datum, lang)}</span>
+                  {istTeilbar(beitrag) && (
+                    <TeilenKnopf
+                      link={beitragsLink(b?.Parent_ID ? '' : b?.Website_Adresse, ladeId, bId)}
+                      titel={String(beitrag.Titel || '')} />
+                  )}
+                </div>
                 {/^\d{4}-\d{2}-\d{2}/.test(String(beitrag.Spiel_Datum || '')) && (
                   <div style={{ fontSize: 13, color: '#666', fontWeight: 600, marginTop: -2, marginBottom: 8 }}>
-                    🏀 {t('spiel_am')}: {formatBeitragDatum(String(beitrag.Spiel_Datum).slice(0, 10), lang)}
+                    {b?.Sportart === 'fussball' ? '⚽' : b?.Sportart === 'neutral' ? '📅' : '🏀'} {t('spiel_am')}: {formatBeitragDatum(String(beitrag.Spiel_Datum).slice(0, 10), lang)}
                     {/^\d{2}:\d{2}/.test(String(beitrag.Spiel_Uhrzeit || '')) ? ' · ' + String(beitrag.Spiel_Uhrzeit).slice(0, 5) : ''}
                   </div>
                 )}
@@ -872,6 +909,7 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
                 <SocialBar b={b} />
                 {kundenId && <SponsorBanner kundenId={kundenId} initialSponsoren={bootstrapSponsoren} startIndex={i} />}
               </div>
+              </React.Fragment>
             );
           })
         )}
