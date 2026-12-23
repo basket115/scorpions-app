@@ -35,11 +35,11 @@ const YouTubeHinweis: React.FC<{ url: string }> = ({ url }) => {
   return <div style={{ marginTop: 4, marginBottom: 8, fontSize: 13, color: '#c0392b' }}>{t('hinweis_youtube_nicht_erkannt', '⚠️ YouTube-Link nicht erkannt')}</div>;
 };
 
-// Beitragsbilder: Cloudinary verkleinert (cloudKlein, ohne Zuschnitt), sonst
-// Google-Drive-Links reparieren. SVG bleibt unveraendert.
-function optimizeImageUrl(url: string, breite = 1000): string {
+function optimizeImageUrl(url: string): string {
   if (!url) return url;
-  if (url.includes('cloudinary.com')) return cloudKlein(url, breite);
+  if (url.includes('cloudinary.com')) {
+    return url.replace('/upload/', '/upload/c_fit,w_1200,q_auto,f_auto/');
+  }
   return fixGoogleDriveUrl(url);
 }
 
@@ -342,7 +342,7 @@ const EditPopup: React.FC<{ beitrag: any; themaFarbe: string; akzent: AkzentFarb
           <div><label style={{ fontSize: 13, fontWeight: 600, color: '#555', display: 'block', marginBottom: 4 }}>{t('lbl_beitragsbild', 'Bild URL')}</label>
             <input value={bildUrl} onChange={(e: any) => setBildUrl(e.target.value)} placeholder={t('hinweis_bild_url_beispiel', 'https://i.imgur.com/... oder Google Drive Link')} style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #ddd', fontSize: 14, boxSizing: 'border-box' as const, color: '#111' }} />
             <BildUploadButton onUploaded={(url) => setBildUrl(url)} themaFarbe={themaFarbe} />
-            {bildUrl && <img src={optimizeImageUrl(bildUrl, 600)} alt={t('lbl_vorschau', 'Vorschau')} style={{ marginTop: 8, width: '100%', maxHeight: 120, objectFit: 'cover', borderRadius: 6, border: '1px solid #eee' }} />}</div>
+            {bildUrl && <img src={optimizeImageUrl(bildUrl)} alt={t('lbl_vorschau', 'Vorschau')} style={{ marginTop: 8, width: '100%', maxHeight: 120, objectFit: 'cover', borderRadius: 6, border: '1px solid #eee' }} />}</div>
           <div><label style={{ fontSize: 13, fontWeight: 600, color: '#555', display: 'block', marginBottom: 4 }}>{t('lbl_video_url', '▶ YouTube URL')}</label>
             <input value={videoUrl} onChange={(e: any) => setVideoUrl(e.target.value)} placeholder="https://youtube.com/..." style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #ddd', fontSize: 14, boxSizing: 'border-box' as const, color: '#111' }} />
             <YouTubeHinweis url={videoUrl} /></div>
