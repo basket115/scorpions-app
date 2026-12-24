@@ -22,23 +22,6 @@ export function fixGoogleDriveUrl(url: string): string {
   return url;
 }
 
-function initOneSignal(appId: string, kundenId: string) {
-  if (!appId) return;
-
-  (window as any).OneSignalDeferred =
-    (window as any).OneSignalDeferred || [];
-
-  (window as any).OneSignalDeferred.push(
-    async function (OneSignal: any) {
-      await OneSignal.init({ appId });
-
-      if (kundenId) {
-        await OneSignal.User.addTag('Kunden-ID', kundenId);
-      }
-    }
-  );
-}
-
 const PasswordInput: React.FC<{
   value: string;
   onChange: (val: string) => void;
@@ -156,9 +139,6 @@ const t = (key: string, fallback?: string): string => {
       if (appleFavicon) appleFavicon.href = appIconUrl;
     }
   };
-
-  // Push in Version 1 bewusst deaktiviert
-const osAppId = '';
 
   const loadBootstrap = async () => {
     if (!resolvedKunde) { setLoading(false); return; }
