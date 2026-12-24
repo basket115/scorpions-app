@@ -15,6 +15,7 @@ import LazyBild from '../components/LazyBild';
 import { cloudKlein, aufOriginal } from '../utils/bild';
 import { youtubeId } from '../utils/textformat';
 import { loginKopf } from '../utils/vereinsLogin';
+import { ladeBildHoch } from '../utils/bildUpload';
 import { akzentFarben, AkzentFarben } from '../utils/akzentfarbe';
 import { anzahlText, monatsZeilen } from '../utils/archivMonat';
 
@@ -51,20 +52,7 @@ function stripHtmlText(value: any): string {
   return (doc.body.textContent || '').trim();
 }
 
-const CLOUDINARY_CLOUD = 'dhn90jugp';
-const CLOUDINARY_PRESET = 'onlang_upload';
-
-async function uploadToCloudinary(file: File): Promise<string> {
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('upload_preset', CLOUDINARY_PRESET);
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`, { method: 'POST', body: formData });
-  const data = await res.json();
-  if (data.secure_url) return data.secure_url;
-  throw new Error('Upload fehlgeschlagen');
-}
-
-const BildUploadButton: React.FC<{ onUploaded: (url: string) => void; themaFarbe: string }> = ({ onUploaded, themaFarbe }) => {
+const BildUploadButton: React.FC<{ onUploaded: (url: string) => void; themaFarbe: string; kundenId: string }> = ({ onUploaded, themaFarbe, kundenId }) => {
   const { t } = useLanguage();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -73,13 +61,13 @@ const BildUploadButton: React.FC<{ onUploaded: (url: string) => void; themaFarbe
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true); setError('');
-    try { const url = await uploadToCloudinary(file); onUploaded(url); }
+    try { const url = await ladeBildHoch(file, kundenId); onUploaded(url); }
     catch { setError(t('error_upload_fehlgeschlagen', 'Upload fehlgeschlagen.')); }
-    finally { setUploading(false); }
+    finally { setUploading(false); e.target.value = ''; }
   };
   return (
     <div style={{ marginBottom: 8 }}>
-      <input ref={inputRef} type="file" accept="image/*" onChange={handleFile} style={{ display: 'none' }} />
+      <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} style={{ display: 'none' }} />
       <button onClick={() => inputRef.current?.click()} disabled={uploading}
         style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: `2px dashed #ccc`, background: uploading ? '#f5f5f5' : 'white', color: uploading ? '#aaa' : themaFarbe, fontWeight: 700, fontSize: 14, cursor: uploading ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
         {uploading ? t('status_wird_hochgeladen', '⏳ Bild wird hochgeladen...') : t('btn_bild_hochladen', '📁 Bild vom Computer hochladen')}
@@ -341,7 +329,7 @@ const EditPopup: React.FC<{ beitrag: any; themaFarbe: string; akzent: AkzentFarb
             <textarea value={text} onChange={(e: any) => setText(e.target.value)} rows={5} style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #ddd', fontSize: 14, boxSizing: 'border-box' as const, color: '#111', resize: 'vertical' as const }} /></div>
           <div><label style={{ fontSize: 13, fontWeight: 600, color: '#555', display: 'block', marginBottom: 4 }}>{t('lbl_beitragsbild', 'Bild URL')}</label>
             <input value={bildUrl} onChange={(e: any) => setBildUrl(e.target.value)} placeholder={t('hinweis_bild_url_beispiel', 'https://i.imgur.com/... oder Google Drive Link')} style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #ddd', fontSize: 14, boxSizing: 'border-box' as const, color: '#111' }} />
-            <BildUploadButton onUploaded={(url) => setBildUrl(url)} themaFarbe={themaFarbe} />
+            <BildUploadButton onUploaded={(url) => setBildUrl(url)} themaFarbe={themaFarbe} kundenId={kundenId} />
             {bildUrl && <img src={optimizeImageUrl(bildUrl)} alt={t('lbl_vorschau', 'Vorschau')} style={{ marginTop: 8, width: '100%', maxHeight: 120, objectFit: 'cover', borderRadius: 6, border: '1px solid #eee' }} />}</div>
           <div><label style={{ fontSize: 13, fontWeight: 600, color: '#555', display: 'block', marginBottom: 4 }}>{t('lbl_video_url', '▶ YouTube URL')}</label>
             <input value={videoUrl} onChange={(e: any) => setVideoUrl(e.target.value)} placeholder="https://youtube.com/..." style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #ddd', fontSize: 14, boxSizing: 'border-box' as const, color: '#111' }} />
@@ -816,7 +804,7 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
               <input placeholder={t('lbl_bild_url_optional', 'Bild URL (optional)')} value={bildUrl} onChange={(e: any) => setBildUrl(e.target.value)} style={{ width: '100%', padding: 10, paddingRight: 44, borderRadius: 8, border: '1px solid #ccc', boxSizing: 'border-box' as const, color: '#111' }} />
               <button onClick={() => setShowBildInfo(true)} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 28, height: 28, borderRadius: '50%', border: '2px solid #ccc', background: 'white', color: '#888', fontWeight: 700, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>?</button>
             </div>
-            <BildUploadButton onUploaded={(url) => setBildUrl(url)} themaFarbe={themaFarbe} />
+            <BildUploadButton onUploaded={(url) => setBildUrl(url)} themaFarbe={themaFarbe} kundenId={branding?.Kunden_ID || resolveCustomerId() || ''} />
             <input placeholder={t('lbl_video_url_optional', '▶ YouTube URL (optional)')} value={videoUrl} onChange={(e: any) => setVideoUrl(e.target.value)} style={{ width: '100%', padding: 10, marginBottom: 8, borderRadius: 8, border: '1px solid #ccc', boxSizing: 'border-box' as const, color: '#111' }} />
             <YouTubeHinweis url={videoUrl} />
             {isTeam && teamMannschaft ? (
