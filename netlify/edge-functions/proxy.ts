@@ -23,6 +23,7 @@ import {
   type LeseFehler,
 } from "./lib/supabaseAbruf.ts";
 import { zaehleImHintergrund } from "./lib/nutzungZaehlen.ts";
+import { holeBildSignatur } from "./lib/bildSignatur.ts";
 
 // Alle Daten kommen nur aus Supabase. Es gibt keinen GAS-Rueckfall mehr
 // (alle Kunden stehen in Supabase, Entscheidung 14.10.2026).
@@ -137,6 +138,42 @@ export default async (request: Request, context: Context) => {
         ? { success: true, rolle: e.zugang.rolle }
         : { success: false, error: EMAIL_FEHLER[e.status], code: e.status };
       return new Response(JSON.stringify(antwort), { status: 200, headers: RESPONSE_HEADERS });
+    }
+
+    // Unterschrift für einen Bild-Upload: wer Beiträge schreiben darf, darf
+    // auch Bilder hochladen – nur in den Ordner des eigenen Vereins.
+    if (action === "bildSignatur") {
+      if (request.method !== "POST") {
+        return new Response(
+          JSON.stringify({ success: false, error: "Nur POST erlaubt" }),
+          { status: 405, headers: RESPONSE_HEADERS }
+        );
+      }
+
+      let body: any = null;
+      try {
+        body = await request.json();
+      } catch {
+        body = null;
+      }
+
+      const pruefung = await zugangFuerSchreiben(
+        request,
+        String(body?.kundenId ?? "").trim(),
+        String(body?.teamId ?? "").trim(),
+        String(body?.passwort ?? "")
+      );
+      if ("antwort" in pruefung) return pruefung.antwort;
+      const zugang = pruefung.zugang;
+
+      if (zugang.rolle !== "admin" && !unteradminKategorie(zugang)) {
+        return jsonAntwort({ success: false, error: "Keine Berechtigung" });
+      }
+
+      // kunden_id aus dem geprüften Zugang, nicht vom Browser.
+      const upload = await holeBildSignatur(zugang.kunden_id);
+      if (!upload) return jsonAntwort({ success: false, error: "Speichern fehlgeschlagen" });
+      return jsonAntwort({ success: true, upload });
     }
 
     if (action === "beitragErstellen") {
