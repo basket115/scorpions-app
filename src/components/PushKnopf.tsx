@@ -2,7 +2,8 @@
 // Knopf mit Glocke ueber den Beitraegen: Benachrichtigungen ein-/ausschalten
 // (Logik in utils/push.ts). Nicht im Kopf: dort verdraengt er am Handy den
 // Vereinsnamen.
-// Sichtbar nur, wenn der Verein Push nutzt. Nach der Erlaubnis fragt erst der
+// Sichtbar nur, wenn der Verein Push nutzt. Nutzt er es nicht mehr (Basic,
+// gesperrt), bleibt der Knopf nur auf angemeldeten Geräten: nur Ausschalten. Nach der Erlaubnis fragt erst der
 // Knopf im Fenster - nie die App von selbst.
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom';
@@ -44,16 +45,17 @@ const PushKnopf: React.FC<{ kundenId: string; themaFarbe?: string; akzent?: Akze
 
   useEffect(() => {
     let weg = false;
-    if (!schluessel) return;
+    if (schluessel === null) return;
     istAn(kundenId).then((ja) => {
       if (weg) return;
       setAn(ja);
-      if (ja) auffrischen(kundenId, lang);
+      if (ja && schluessel) auffrischen(kundenId, lang);
     });
     return () => { weg = true; };
   }, [schluessel, kundenId, lang]);
 
-  if (!schluessel) return null;
+  // offen: die Meldung „ausgeschaltet“ bleibt stehen, bis man das Fenster schließt
+  if (schluessel === null || (!schluessel && !an && !offen)) return null;
 
   const titel = t('push_titel', 'Benachrichtigungen');
   const fehlerText = (e: unknown) => {
@@ -99,7 +101,18 @@ const PushKnopf: React.FC<{ kundenId: string; themaFarbe?: string; akzent?: Akze
             {art === 'inapp' && (
               <p style={s.text}>{t('push_inapp', 'Hier gehen keine Benachrichtigungen. Öffnen Sie diese Seite in Safari bzw. Chrome.')}</p>
             )}
-            {art === 'ok' && (
+            {art === 'ok' && !schluessel && (
+              <>
+                <p style={s.text}>{t('push_pausiert', 'Ihr Verein sendet zurzeit keine Benachrichtigungen.')}</p>
+                {an && (
+                  <button type="button" disabled={laeuft} style={s.neben}
+                    onClick={() => tu(() => ausschalten(kundenId), t('push_aus_ok', 'Benachrichtigungen sind ausgeschaltet.'))}>
+                    {t('push_btn_aus', 'Ausschalten')}
+                  </button>
+                )}
+              </>
+            )}
+            {art === 'ok' && schluessel && (
               <>
                 <p style={s.text}>
                   {an

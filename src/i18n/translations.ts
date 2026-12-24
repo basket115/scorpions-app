@@ -92,6 +92,7 @@ export const translations: Record<string, TranslationRow> = {
   // ── PushKnopf.tsx ─────────────────────────────────────────────
   push_moment: { de: 'Einen Moment …', hu: 'Egy pillanat …', en: 'One moment …' },
   push_ohne: { de: 'Ohne Benachrichtigung aufs Handy', hu: 'Telefonos értesítés nélkül', en: 'Without phone notification' },
+  push_pausiert: { de: 'Ihr Verein sendet zurzeit keine Benachrichtigungen.', hu: 'Egyesülete jelenleg nem küld értesítéseket.', en: 'Your club is not sending notifications at the moment.' },
   push_titel: { de: 'Benachrichtigungen', hu: 'Értesítések', en: 'Notifications' },
   push_erklaerung: { de: 'Erhalten Sie Neuigkeiten Ihres Vereins direkt auf dieses Gerät.', hu: 'Kapja meg egyesülete híreit közvetlenül erre a készülékre.', en: 'Get your club’s news directly on this device.' },
   push_btn_ein: { de: 'Benachrichtigungen einschalten', hu: 'Értesítések bekapcsolása', en: 'Turn on notifications' },
