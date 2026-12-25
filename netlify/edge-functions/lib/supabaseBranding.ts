@@ -147,17 +147,21 @@ export function rechtstextFertig(text: string): boolean {
 
 // Links zu Impressum und Datenschutz des Vereins fuer den Fuss der App: ein
 // fertiger Text aus dem Admin (Seite verein-recht.html) geht vor dem
-// eingetragenen Link. Leer = kein Link.
+// eingetragenen Link. Impressum: leer = kein Link. Datenschutz: ohne Text und
+// Link fuehrt er auf dieselbe Seite, dort steht dann der Standardtext (onlang-web).
 // Fehlen die Text-Spalten noch (SQL 040), gelten nur die Links. Wirft nie.
 export function rechtLinksAus(kundenId: string, zeile: Record<string, unknown> | undefined): Record<string, string> {
   const links: Record<string, string> = {};
   for (const [seite, feld] of [["impressum", "Impressum_Link"], ["datenschutz", "Datenschutz_Link"]]) {
     const text = String(zeile?.[`${seite}_text`] ?? "").trim();
     const link = String(zeile?.[`${seite}_url`] ?? "").trim();
+    const eigeneSeite = `https://app.onlang.de/verein-recht.html?kunde=${encodeURIComponent(kundenId)}&seite=${seite}`;
     if (rechtstextFertig(text)) {
-      links[feld] = `https://app.onlang.de/verein-recht.html?kunde=${encodeURIComponent(kundenId)}&seite=${seite}`;
+      links[feld] = eigeneSeite;
     } else if (/^https:\/\/\S+$/i.test(link)) {
       links[feld] = link;
+    } else if (seite === "datenschutz") {
+      links[feld] = eigeneSeite;
     }
   }
   return links;
@@ -182,7 +186,8 @@ export async function fetchRechtLinks(kundenId: string): Promise<Record<string, 
   try {
     const zeilen = await lese("impressum_url,datenschutz_url,impressum_text,datenschutz_text") ??
       await lese("impressum_url,datenschutz_url");
-    return rechtLinksAus(kundenId, zeilen?.[0]);
+    // Nicht lesbar: lieber kein Link als ein falscher.
+    return zeilen ? rechtLinksAus(kundenId, zeilen[0]) : {};
   } catch {
     return {};
   }
