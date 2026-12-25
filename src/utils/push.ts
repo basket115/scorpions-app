@@ -33,11 +33,12 @@ async function ruf(aktion: string, kunde: string, mehr: Record<string, unknown> 
   return daten;
 }
 
-// Öffentlicher Schlüssel, wenn der Verein Push nutzt - sonst null (keine Glocke).
+// Öffentlicher Schlüssel, wenn der Verein Push nutzt. '' = der Verein nutzt es
+// nicht (mehr): angemeldete Geräte dürfen nur noch abmelden. null = unbekannt.
 export async function pushSchluessel(kunde: string): Promise<string | null> {
   try {
     const d = await ruf('status', kunde);
-    return d.aktiv ? d.schluessel : null;
+    return d.aktiv ? d.schluessel : '';
   } catch {
     return null;
   }
