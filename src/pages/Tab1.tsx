@@ -1,6 +1,8 @@
 // src/pages/Tab1.tsx v16 — Scorpions: Dropdown wie BBK
 import React, { useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import AppHeader from '../components/AppHeader';
+import PushKnopf from '../components/PushKnopf';
+import { pushMeldetBeitraege } from '../utils/push';
 import { useZiehenZumLaden, ZiehenAnzeige } from '../components/ZiehenZumLaden';
 import { BrandingContext, fixGoogleDriveUrl } from '../App';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -455,6 +457,8 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
   }, [reload]);
   const { weg: ziehWeg } = useZiehenZumLaden(listeRef, ziehenLaden, ziehLaedt);
   const [showForm, setShowForm] = useState(false);
+  const [meldetPush, setMeldetPush] = useState(false);
+  const [ohnePush, setOhnePush] = useState(false);
   const [titel, setTitel] = useState('');
   const [text, setText] = useState('');
   const [bildUrl, setBildUrl] = useState('');
@@ -599,6 +603,20 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
     ladeBeitraege();
   }, [bootstrapData, loading, ladeBeitraege]);
 
+  // Häkchen "ohne Benachrichtigung": erst beim Öffnen des Formulars nachfragen
+  useEffect(() => {
+    if (showForm && kundenId) pushMeldetBeitraege(kundenId).then(setMeldetPush);
+  }, [showForm, kundenId]);
+
+  // Die App war offen und wurde über eine Benachrichtigung aufgerufen: neu laden
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const hoere = (e: MessageEvent) => { if (e.data?.art === 'push-geoeffnet') ladeBeitraege(); };
+    sw.addEventListener('message', hoere);
+    return () => sw.removeEventListener('message', hoere);
+  }, [ladeBeitraege]);
+
   useEffect(() => {
     if (!kundenId || bootstrapSponsoren === undefined) return;
     sponsorCache[kundenId] = bootstrapSponsoren;
@@ -646,7 +664,8 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
         text,
         bildUrl: fixedBildUrl,
         videoUrl: fixedVideoUrl,
-        kategorie: postKategorie
+        kategorie: postKategorie,
+        ohnePush: meldetPush && ohnePush
       })
     }).then(r => r.json());
 
@@ -656,6 +675,7 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
     }
 
     if (data.success) {
+      setOhnePush(false);
       setSuccess(
         t('status_beitrag_gespeichert', '✅ Beitrag gespeichert!')
       );
@@ -753,6 +773,8 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
     ).replace('{tage}', String(demoTage))}
   </div>
 )}
+        <PushKnopf kundenId={branding?.Kunden_ID || resolveCustomerId() || ''} themaFarbe={themaFarbe} akzent={akzent} />
+
         {/* ─── Dropdown wie BBK ─── */}
         {sichtbareKategorien.length > 0 && !isTeam && (
           <KategorienDropdown
@@ -788,6 +810,12 @@ const Tab1: React.FC<Props> = ({ onAdminClick }) => {
               <select value={kategorie || kategorienFinal[0]} onChange={(e: any) => setKategorie(e.target.value)} style={{ width: '100%', padding: 10, marginBottom: 12, borderRadius: 8, border: '1px solid #ccc', color: '#111' }}>
                 {kategorienFinal.map(k => <option key={k} value={k}>{translateKategorie(k, t)}</option>)}
               </select>
+            )}
+            {meldetPush && (
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#111', fontSize: 14 }}>
+                <input type="checkbox" checked={ohnePush} onChange={(e: any) => setOhnePush(e.target.checked)} />
+                {t('push_ohne', 'Ohne Benachrichtigung aufs Handy')}
+              </label>
             )}
             {success && <p style={{ color: 'green' }}>{success}</p>}
             <div style={{ display: 'flex', gap: 8 }}>

@@ -130,6 +130,8 @@ export type NeuerBeitrag = {
   bild_url: string;
   video_url: string;
   kategorie: string;
+  // Häkchen "ohne Benachrichtigung" (SQL 089); nur geschrieben, wenn true.
+  ohne_benachrichtigung?: boolean;
 };
 
 // Legt einen Beitrag an. Keine id (erzeugt die DB), datum setzt der Server
@@ -156,6 +158,7 @@ export async function createBeitrag(daten: NeuerBeitrag): Promise<SupabaseRow | 
         video_url: daten.video_url,
         kategorie: daten.kategorie,
         datum: new Date().toISOString(),
+        ...(daten.ohne_benachrichtigung ? { ohne_benachrichtigung: true } : {}),
       }),
       signal: AbortSignal.timeout(6000),
     });

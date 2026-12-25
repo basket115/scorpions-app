@@ -247,6 +247,7 @@ export default async (request: Request, context: Context) => {
         bild_url: String(body?.bildUrl ?? "").trim(),
         video_url: String(body?.videoUrl ?? "").trim(),
         kategorie,
+        ohne_benachrichtigung: body?.ohnePush === true,
       });
 
       if (!beitrag) {

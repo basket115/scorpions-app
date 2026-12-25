@@ -89,6 +89,25 @@ export const translations: Record<string, TranslationRow> = {
     en: 'Tap the menu (⋮) and then “Install”.'
   },
 
+  // ── PushKnopf.tsx ─────────────────────────────────────────────
+  push_moment: { de: 'Einen Moment …', hu: 'Egy pillanat …', en: 'One moment …' },
+  push_ohne: { de: 'Ohne Benachrichtigung aufs Handy', hu: 'Telefonos értesítés nélkül', en: 'Without phone notification' },
+  push_pausiert: { de: 'Ihr Verein sendet zurzeit keine Benachrichtigungen.', hu: 'Egyesülete jelenleg nem küld értesítéseket.', en: 'Your club is not sending notifications at the moment.' },
+  push_titel: { de: 'Benachrichtigungen', hu: 'Értesítések', en: 'Notifications' },
+  push_erklaerung: { de: 'Erhalten Sie Neuigkeiten Ihres Vereins direkt auf dieses Gerät.', hu: 'Kapja meg egyesülete híreit közvetlenül erre a készülékre.', en: 'Get your club’s news directly on this device.' },
+  push_btn_ein: { de: 'Benachrichtigungen einschalten', hu: 'Értesítések bekapcsolása', en: 'Turn on notifications' },
+  push_an: { de: 'Benachrichtigungen sind auf diesem Gerät eingeschaltet.', hu: 'Az értesítések be vannak kapcsolva ezen a készüléken.', en: 'Notifications are turned on for this device.' },
+  push_btn_test: { de: 'Test-Nachricht senden', hu: 'Próbaüzenet küldése', en: 'Send test message' },
+  push_test_gesendet: { de: 'Test-Nachricht gesendet.', hu: 'A próbaüzenet elküldve.', en: 'Test message sent.' },
+  push_btn_aus: { de: 'Ausschalten', hu: 'Kikapcsolás', en: 'Turn off' },
+  push_aus_ok: { de: 'Benachrichtigungen sind ausgeschaltet.', hu: 'Az értesítések ki vannak kapcsolva.', en: 'Notifications are turned off.' },
+  push_ios: { de: 'Auf dem iPhone gehen Benachrichtigungen nur in der installierten App: Tippen Sie auf das Teilen-Symbol, dann auf „Zum Home-Bildschirm“, und öffnen Sie die App von dort.', hu: 'iPhone-on az értesítések csak a telepített alkalmazásban működnek: koppintson a Megosztás ikonra, majd a „Főképernyőhöz adás” lehetőségre, és onnan nyissa meg az alkalmazást.', en: 'On iPhone, notifications only work in the installed app: tap the Share icon, then “Add to Home Screen”, and open the app from there.' },
+  push_inapp: { de: 'Hier gehen keine Benachrichtigungen. Öffnen Sie diese Seite in Safari bzw. Chrome.', hu: 'Itt nem működnek az értesítések. Nyissa meg ezt az oldalt a Safariban, illetve a Chrome-ban.', en: 'Notifications don’t work here. Open this page in Safari or Chrome.' },
+  push_gesperrt: { de: 'Benachrichtigungen sind gesperrt. Bitte in den Einstellungen des Geräts bzw. Browsers erlauben.', hu: 'Az értesítések le vannak tiltva. Engedélyezze őket a készülék, illetve a böngésző beállításaiban.', en: 'Notifications are blocked. Please allow them in your device or browser settings.' },
+  push_warten: { de: 'Bitte kurz warten und dann noch einmal versuchen.', hu: 'Várjon egy kicsit, majd próbálja újra.', en: 'Please wait a moment and try again.' },
+  push_fehler: { de: 'Das hat nicht geklappt. Bitte später noch einmal versuchen.', hu: 'Ez nem sikerült. Kérjük, próbálja meg később.', en: 'That didn’t work. Please try again later.' },
+  push_datenschutz: { de: 'Dafür speichern wir eine technische Kennung dieses Geräts. Die Nachrichten laufen über den Dienst Ihres Browsers (z. B. Google oder Apple). Sie können jederzeit wieder ausschalten.', hu: 'Ehhez elmentjük a készülék egy technikai azonosítóját. Az üzenetek az Ön böngészőjének szolgáltatásán (pl. Google vagy Apple) keresztül érkeznek. Bármikor kikapcsolhatja.', en: 'For this we store a technical ID of this device. Messages are delivered through your browser’s service (e.g. Google or Apple). You can turn them off at any time.' },
+
   // ── Tab1.tsx: Beitrags-Feed, Formulare, Popups, Footer ────────
   error_upload_fehlgeschlagen: { de: 'Upload fehlgeschlagen.', hu: 'A feltöltés sikertelen volt.', en: 'Upload failed.' },
   status_wird_hochgeladen: { de: '⏳ Bild wird hochgeladen...', hu: '⏳ Kép feltöltése...', en: '⏳ Uploading image...' },
